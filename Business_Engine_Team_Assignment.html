@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Business Engine Flowchart - Team Assignment</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.header {
+  background: linear-gradient(135deg, #1F4E78 0%, #2E5C8A 100%);
+  color: white;
+  padding: 25px;
+  text-align: center;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.header h1 {
+  margin: 0 0 5px 0;
+  font-size: 28px;
+}
+
+.header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+.controls {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  align-items: flex-end;
+}
+
+.control-group {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.control-group label {
+  font-weight: bold;
+  font-size: 12px;
+  color: #333;
+  white-space: nowrap;
+}
+
+.control-group input,
+.control-group select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+button {
+  padding: 10px 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  font-size: 12px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  position: relative;
+}
+
+button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1F4E78;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  white-space: nowrap;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+button:hover::after {
+  opacity: 1;
+}
+
+.btn-add {
+  background: #27AE60;
+  color: white;
+}
+
+.btn-add:hover {
+  background: #229954;
+  transform: translateY(-1px);
+}
+
+.btn-export {
+  background: #F39C12;
+  color: white;
+}
+
+.btn-export:hover {
+  background: #E67E22;
+  transform: translateY(-1px);
+}
+
+.btn-reset {
+  background: #3498DB;
+  color: white;
+}
+
+.btn-reset:hover {
+  background: #2980B9;
+  transform: translateY(-1px);
+}
+
+.info-box {
+  background: #E8F8F5;
+  border-left: 4px solid #27AE60;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: #16A085;
+}
+
+.canvas {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.phase {
+  margin-bottom: 30px;
+  border-left: 5px solid #1F4E78;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 5px;
+}
+
+.phase-title {
+  font-weight: bold;
+  color: #1F4E78;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.phase-toggle {
+  font-size: 10px;
+  color: #7F8C8D;
+}
+
+.phase.collapsed .phase-content {
+  display: none;
+}
+
+.phase-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.person-column {
+  background: white;
+  border: 2px solid #BDC3C7;
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 250px;
+  position: relative;
+}
+
+.person-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.person-name {
+  font-weight: bold;
+  color: #2C3E50;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #3498DB;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+}
+
+.person-name:hover {
+  background: #f0f8ff;
+  padding: 5px;
+  border-radius: 3px;
+}
+
+.person-delete-btn {
+  background: #E74C3C !important;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin-left: 5px;
+  font-weight: bold;
+  position: relative;
+}
+
+.person-header:hover .person-delete-btn {
+  opacity: 1;
+}
+
+.person-delete-btn:hover {
+  background: #C0392B !important;
+}
+
+.person-name-edit {
+  width: 100%;
+  padding: 5px;
+  border: 1px solid #3498DB;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+
+.task {
+  background: white;
+  border: 2px solid #3498DB;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  user-select: none;
+  position: relative;
+  transition: all 0.2s;
+  min-height: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: grab;
+}
+
+.task:hover {
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+  transform: translateY(-2px);
+  border-color: #2980B9;
+}
+
+.task.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+  background: #fff9e6;
+  border: 2px dashed #F39C12;
+  box-shadow: 0 8px 16px rgba(243, 156, 18, 0.4);
+}
+
+.task-text {
+  margin-bottom: 5px;
+  line-height: 1.3;
+  word-wrap: break-word;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  font-size: 9px;
+  margin-top: 4px;
+  border-top: 1px solid #ECF0F1;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+
+.task-actions button {
+  padding: 2px 6px;
+  font-size: 9px;
+  background: #3498DB;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 30px;
+  position: relative;
+}
+
+.task-actions button:hover {
+  background: #2980B9;
+}
+
+.task-remove {
+  background: #E74C3C !important;
+}
+
+.task-remove:hover {
+  background: #C0392B !important;
+}
+
+.task-owners {
+  font-size: 9px;
+  color: #7F8C8D;
+  margin-top: 3px;
+}
+
+.owner-badge {
+  display: inline-block;
+  background: #E8F4F8;
+  color: #1F4E78;
+  padding: 1px 4px;
+  border-radius: 2px;
+  margin: 1px 2px 1px 0;
+  font-size: 8px;
+  font-weight: bold;
+}
+
+.person-column.drag-over {
+  background: #e3f2fd;
+  border-color: #2196F3;
+  box-shadow: inset 0 0 8px rgba(33, 150, 243, 0.2);
+}
+
+.footer {
+  text-align: center;
+  color: white;
+  margin-top: 15px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: rgba(0,0,0,0.5);
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  max-width: 400px;
+  width: 90%;
+}
+
+.modal-title {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 15px;
+  color: #1F4E78;
+}
+
+.modal-owners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.owner-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  background: #f9f9f9;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.owner-checkbox input {
+  cursor: pointer;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal-buttons button {
+  padding: 8px 16px;
+  font-size: 12px;
+}
+
+.btn-save {
+  background: #27AE60;
+  color: white;
+}
+
+.btn-cancel {
+  background: #95A5A6;
+  color: white;
+}
+
+@media (max-width: 1200px) {
+  .phase-content {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .phase-content {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>👥 Business Engine Flowchart - Team Assignment</h1>
+    <p>All 118 Processes Assigned to Team Members</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>New Task:</label>
+      <input type="text" id="newTaskName" placeholder="Enter task name..." />
+    </div>
+    <div class="control-group">
+      <label>Add to Department:</label>
+      <select id="deptSelect">
+        <option value="bd">Business Development</option>
+        <option value="marketing">Marketing</option>
+        <option value="acc_mngt">Account Management</option>
+        <option value="est">Estimating</option>
+        <option value="service">Service</option>
+        <option value="production">Production</option>
+        <option value="shared">Shared (Service & Production)</option>
+        <option value="admin">Admin & Compliance</option>
+        <option value="finance">Finance</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="addTask()" data-tooltip="Add a new task to selected department">➕ Add Task</button>
+    <button class="btn-export" onclick="exportData()" data-tooltip="Download data as JSON backup">💾 Export</button>
+    <button class="btn-reset" onclick="importData()" data-tooltip="Load data from JSON file">📂 Import JSON</button>
+    <button class="btn-reset" onclick="resetData()" data-tooltip="Restore to original default data">↻ Reset</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleFileImport(event)" />
+  </div>
+
+  <div class="info-box">
+    📋 <strong>Drag tasks between people • Add new people with ➕ • Hover name to delete • 🚫 Unassign • 📋 Duplicate • 👤 Assign owners</strong>
+  </div>
+
+  <div class="canvas" id="canvas">
+    <!-- Content renders here -->
+  </div>
+</div>
+
+<div class="modal" id="ownerModal">
+  <div class="modal-content">
+    <div class="modal-title">Assign Task Owners</div>
+    <div id="modalTaskName" style="margin-bottom: 15px; font-weight: bold; color: #555;"></div>
+    <div class="modal-owners" id="modalOwners"></div>
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeOwnerModal()" data-tooltip="Close without saving">Cancel</button>
+      <button class="btn-save" onclick="saveOwners()" data-tooltip="Save owner assignments">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  💡 Drag tasks • Add/remove people • Double-click names to edit • 🚫 Unassign tasks • 💾 Export/📂 Import • Auto-saves
+</div>
+
+<script>
+const teamMembers = ["Mike", "Tim", "David", "Doug", "Meggie", "Chelsea", "Lorin", "Mark", "Walt", "Steve J."];
+
+const initialData = {
+  "bd": {
+    "title": "BUSINESS DEVELOPMENT",
+    "items": [
+      { "name": "Lead Generation & Outreach", "owners": ["Doug"] },
+      { "name": "NEW Client Acquisition", "owners": ["Doug"] },
+      { "name": "Quality OPS Clients", "owners": ["Doug"] },
+      { "name": "Rehash existing Clients", "owners": ["Doug"] },
+      { "name": "Performance Checks Performance Guard", "owners": ["Doug"] },
+      { "name": "Deals Management", "owners": ["Doug"] },
+      { "name": "CRM Management", "owners": ["Doug"] },
+      { "name": "Associations", "owners": ["Doug"] },
+      { "name": "Assign Account Manager", "owners": [] },
+      { "name": "Research", "owners": ["Doug"] }
+    ]
+  },
+  "marketing": {
+    "title": "MARKETING",
+    "items": [
+      { "name": "Website Management", "owners": ["Doug"] },
+      { "name": "Social Media/LinkedIn", "owners": ["Doug"] },
+      { "name": "Case Studies & Testimonials", "owners": ["Doug"] },
+      { "name": "Client Communications", "owners": ["Doug"] },
+      { "name": "Brand Messaging", "owners": ["Doug"] }
+    ]
+  },
+  "acc_mngt": {
+    "title": "ACCOUNT MANAGEMENT",
+    "items": [
+      { "name": "Outreach (Relationship Building)", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Identifying Opportunities", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "FSC Data Input", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Defining Scope of Work", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Proposal Presentation & Education", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Follow Up on Bids", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Always Be Closing", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "PCPG Delivery", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Close Out Projects", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Warranty Management", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "Final Walkthrough", "owners": ["Mike", "Tim", "David", "Doug"] },
+      { "name": "A/R Assistance", "owners": ["Mike", "Tim", "David", "Doug"] }
+    ]
+  },
+  "est": {
+    "title": "ESTIMATING",
+    "items": [
+      { "name": "Define Scope of Work", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Site Visit/Evaluation", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Pre-Bids", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Site Reviiew & Test Cuts", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Bid package design", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Collect Prices from Suppliers", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Internal Collaboration on Cost", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "File Creation in FSC", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Info/Intel Transfer", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Bid Follow-Up & Re-Bid", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Manufacturer Collaboration", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Proposal Generation", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Hand Off to OPS", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Change Order Estimation", "owners": ["Mike", "Tim", "David", "Walt"] },
+      { "name": "Budget Numbers & Plans", "owners": ["Mike", "Tim", "David", "Walt"] }
+    ]
+  },
+  "service": {
+    "title": "SERVICE (OPS Oversight)",
+    "items": [
+      { "name": "Inbound Call (Define)", "owners": ["Walt"] },
+      { "name": "Upsell Opportunities", "owners": ["Walt"] },
+      { "name": "Serve Projects (Dispatch)", "owners": ["Walt"] },
+      { "name": "FSC Date Management", "owners": ["Walt"] },
+      { "name": "Service Estimate", "owners": ["Walt"] },
+      { "name": "Inventory Warehouse Mgmt", "owners": ["Walt"] },
+      { "name": "Proposal for Service Work", "owners": ["Walt"] },
+      { "name": "FCS Dispatch to Field", "owners": ["Walt"] },
+      { "name": "Field Work Execution", "owners": ["Walt"] },
+      { "name": "Callbacks & Quality Check", "owners": ["Walt"] },
+      { "name": "Warranty Management", "owners": ["Walt"] },
+      { "name": "Close Out Invoice", "owners": ["Walt"] },
+      { "name": "PC / PG Implementation", "owners": ["Walt"] }
+    ],
+    "emptyMembers": ["Steve J.", "Mark"]
+  },
+  "production": {
+    "title": "PRODUCTION (OPS Oversight)",
+    "items": [
+      { "name": "Project Handoff from EST", "owners": ["David"] },
+      { "name": "Scheduling/Capacity Planning", "owners": ["David"] },
+      { "name": "Submittals Coordination", "owners": ["David"] },
+      { "name": "Review Contract", "owners": ["David"] },
+      { "name": "Permits Application & Mgmt", "owners": ["David"] },
+      { "name": "Material Purchasing", "owners": ["David"] },
+      { "name": "Shop Drawings Coordination", "owners": ["David"] },
+      { "name": "Selling jobs (lab / mat)", "owners": ["David"] },
+      { "name": "Value Engineering", "owners": ["David"] },
+      { "name": "Project Pre-Con Meetings", "owners": ["David"] },
+      { "name": "Project Handoff to Sub", "owners": ["David"] },
+      { "name": "Site Meetings (Ongoing)", "owners": ["David"] },
+      { "name": "Code Compliance Management", "owners": ["David"] },
+      { "name": "Change Orders Management", "owners": ["David"] },
+      { "name": "Troubleshooting On-Site", "owners": ["David"] },
+      { "name": "Warranties/Inspectors/Close Out", "owners": ["David"] },
+      { "name": "Permit Close Out", "owners": ["David"] },
+      { "name": "Customer Management Process", "owners": ["David"] },
+      { "name": "Execution (Day-to-Day)", "owners": ["David"] },
+      { "name": "Equipment Management", "owners": ["David"] },
+      { "name": "Inventory Material Disposal", "owners": ["David"] },
+      { "name": "Field FCS Documentation", "owners": ["David"] },
+      { "name": "Post-Project Survey", "owners": ["David"] }
+    ],
+    "emptyMembers": ["Steve J.", "Mark", "Mike", "Tim", "Doug"]
+  },
+  "shared": {
+    "title": "SHARED (SERVICE & PRODUCTION)",
+    "items": [
+      { "name": "FSC Date/Data Management", "owners": ["David", "Walt"] },
+      { "name": "Field Training & Compliance", "owners": ["David", "Walt"] },
+      { "name": "Existing inventory management", "owners": ["David", "Walt"] },
+      { "name": "Subcontractor Mgmt & Compliance", "owners": ["David", "Walt"] },
+      { "name": "Equipment Maintenance & Staging", "owners": ["David", "Walt"] },
+      { "name": "Supplier Invoice Approval", "owners": ["David", "Walt"] },
+      { "name": "PO System", "owners": ["David", "Walt"] },
+      { "name": "Client PO's coordination", "owners": ["David", "Walt"] },
+      { "name": "Invoices (AIA Billing)", "owners": ["David", "Walt"] },
+      { "name": "Fleet Management & Maintenance", "owners": ["David", "Walt"] },
+      { "name": "QA Checkpoints", "owners": ["David", "Walt"] },
+      { "name": "Customer Communication", "owners": ["David", "Walt"] },
+      { "name": "Weekly Status Reports", "owners": ["David", "Walt"] },
+      { "name": "Account Management Follow Up", "owners": ["David", "Walt"] }
+    ],
+    "emptyMembers": ["Mark", "Steve J.", "Lorin", "Meggie"]
+  },
+  "admin": {
+    "title": "ADMIN & COMPLIANCE",
+    "items": [
+      { "name": "Compliance - Insurance (INS)", "owners": ["Meggie"] },
+      { "name": "Skills Training & Certifications", "owners": ["Meggie"] },
+      { "name": "Fleet Management Administration", "owners": ["Meggie"] },
+      { "name": "COI W-9 Administration", "owners": ["Meggie"] },
+      { "name": "Salary/Compensation Management", "owners": ["Chelsea"] },
+      { "name": "Billing Coordination", "owners": ["Chelsea"] },
+      { "name": "QBO", "owners": ["Chelsea"] },
+      { "name": "Payroll Processing & Wage", "owners": ["Chelsea"] },
+      { "name": "Accounts Receivable", "owners": ["Chelsea"] },
+      { "name": "COI Tracking & Renewal Alerts", "owners": ["Meggie"] },
+      { "name": "W-9 Verification Checklist", "owners": ["Meggie"] },
+      { "name": "Safety Compliance (OSHA)", "owners": ["Meggie"] },
+      { "name": "Contract Management", "owners": ["Lorin"] },
+      { "name": "FSC", "owners": ["Lorin"] }
+    ]
+  },
+  "finance": {
+    "title": "FINANCE",
+    "items": [
+      { "name": "Tax Compliance", "owners": ["Chelsea"] },
+      { "name": "Job Costing & Margin Tracking", "owners": ["Chelsea"] },
+      { "name": "WIP (Work in Progress) Tracking", "owners": ["Chelsea"] },
+      { "name": "Bookkeeping", "owners": ["Chelsea"] },
+      { "name": "Accounts Payable Management", "owners": ["Chelsea"] },
+      { "name": "Accounts Receivable Management", "owners": ["Chelsea"] },
+      { "name": "Accrual Process", "owners": ["Chelsea"] },
+      { "name": "Invoice Generation & Delivery", "owners": ["Chelsea"] },
+      { "name": "Payment Processing & Collections", "owners": ["Chelsea"] },
+      { "name": "QuickBooks Online (QBO) Entry", "owners": ["Chelsea"] },
+      { "name": "Monthly Financial Close", "owners": ["Chelsea"] },
+      { "name": "Cash Flow Forecasting", "owners": ["Chelsea"] }
+    ]
+  }
+};
+
+let data = JSON.parse(JSON.stringify(initialData));
+let currentEditTask = null;
+let draggedTask = null;
+let addingPersonPhase = null;
+
+function loadData() {
+  const saved = localStorage.getItem('flowchartTeamData');
+  if (saved) {
+    try {
+      data = JSON.parse(saved);
+    } catch(e) {
+      console.log('Using default data');
+    }
+  }
+}
+
+function saveData() {
+  localStorage.setItem('flowchartTeamData', JSON.stringify(data));
+}
+
+function render() {
+  const canvas = document.getElementById('canvas');
+  canvas.innerHTML = '';
+  
+  const phases = ['bd', 'marketing', 'acc_mngt', 'est', 'service', 'production', 'shared', 'admin', 'finance'];
+  
+  phases.forEach(phaseKey => {
+    const phase = data[phaseKey];
+    const phaseDiv = document.createElement('div');
+    phaseDiv.className = 'phase';
+    phaseDiv.setAttribute('data-phase', phaseKey);
+    
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'phase-title';
+    
+    const titleText = document.createElement('span');
+    titleText.textContent = phase.title;
+    titleText.style.cursor = 'pointer';
+    titleText.onclick = function() {
+      phaseDiv.classList.toggle('collapsed');
+    };
+    
+    const titleRight = document.createElement('div');
+    titleRight.style.display = 'flex';
+    titleRight.style.gap = '10px';
+    titleRight.style.alignItems = 'center';
+    
+    const addPersonBtn = document.createElement('button');
+    addPersonBtn.className = 'btn-add';
+    addPersonBtn.textContent = '➕ Add Person';
+    addPersonBtn.setAttribute('data-tooltip', 'Add a new team member to this phase');
+    addPersonBtn.style.padding = '6px 12px';
+    addPersonBtn.style.fontSize = '11px';
+    addPersonBtn.onclick = function(e) {
+      e.stopPropagation();
+      const name = prompt('Enter person name:');
+      if (name && name.trim()) {
+        if (!data[phaseKey].emptyMembers) {
+          data[phaseKey].emptyMembers = [];
+        }
+        if (!data[phaseKey].emptyMembers.includes(name.trim())) {
+          data[phaseKey].emptyMembers.push(name.trim());
+          saveData();
+          render();
+        } else {
+          alert('This person already exists in this phase');
+        }
+      }
+    };
+    
+    const toggle = document.createElement('span');
+    toggle.className = 'phase-toggle';
+    toggle.textContent = '▼';
+    toggle.style.cursor = 'pointer';
+    toggle.onclick = function() {
+      phaseDiv.classList.toggle('collapsed');
+    };
+    
+    titleDiv.appendChild(titleText);
+    titleRight.appendChild(addPersonBtn);
+    titleRight.appendChild(toggle);
+    titleDiv.appendChild(titleRight);
+    
+    phaseDiv.appendChild(titleDiv);
+    
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'phase-content';
+    
+    const allOwners = new Set();
+    phase.items.forEach(item => {
+      item.owners.forEach(owner => allOwners.add(owner));
+    });
+    
+    if (phase.emptyMembers) {
+      phase.emptyMembers.forEach(member => allOwners.add(member));
+    }
+    
+    const hasUnassigned = phase.items.some(item => item.owners.length === 0);
+    if (hasUnassigned) {
+      allOwners.add('Unassigned');
+    }
+    
+    const sortedOwners = Array.from(allOwners).sort((a, b) => {
+      if (a === 'Unassigned') return 1;
+      if (b === 'Unassigned') return -1;
+      return a.localeCompare(b);
+    });
+    
+    sortedOwners.forEach(owner => {
+      const personCol = document.createElement('div');
+      personCol.className = 'person-column';
+      personCol.setAttribute('data-owner', owner);
+      personCol.setAttribute('data-phase', phaseKey);
+      
+      const personHeader = document.createElement('div');
+      personHeader.className = 'person-header';
+      
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'person-name';
+      nameDiv.textContent = owner;
+      nameDiv.ondblclick = function() {
+        editPersonName(nameDiv, phaseKey, owner);
+      };
+      
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'person-delete-btn';
+      deleteBtn.textContent = '×';
+      deleteBtn.setAttribute('data-tooltip', 'Delete this person from phase');
+      deleteBtn.onclick = function(e) {
+        e.stopPropagation();
+        if (confirm(`Remove ${owner} from ${phase.title}?`)) {
+          deletePersonFromPhase(phaseKey, owner);
+        }
+      };
+      
+      personHeader.appendChild(nameDiv);
+      personHeader.appendChild(deleteBtn);
+      personCol.appendChild(personHeader);
+      
+      const tasksContainer = document.createElement('div');
+      tasksContainer.className = 'tasks-container';
+      tasksContainer.setAttribute('data-phase', phaseKey);
+      tasksContainer.setAttribute('data-owner', owner);
+      
+      tasksContainer.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        personCol.classList.add('drag-over');
+      });
+      
+      tasksContainer.addEventListener('dragleave', function(e) {
+        if (e.target === tasksContainer) {
+          personCol.classList.remove('drag-over');
+        }
+      });
+      
+      tasksContainer.addEventListener('drop', function(e) {
+        e.preventDefault();
+        personCol.classList.remove('drag-over');
+        
+        if (draggedTask) {
+          const taskData = draggedTask.taskData;
+          const toOwner = owner;
+          const toPhase = phaseKey;
+          
+          // Remove from old owner
+          const ownerIndex = taskData.owners.indexOf(draggedTask.owner);
+          if (ownerIndex > -1) {
+            taskData.owners.splice(ownerIndex, 1);
+          }
+          
+          // Add to new owner (if not same owner and not Unassigned)
+          if (toOwner !== draggedTask.owner && !taskData.owners.includes(toOwner) && toOwner !== 'Unassigned') {
+            taskData.owners.push(toOwner);
+          }
+          
+          draggedTask = null;
+          saveData();
+          render();
+        }
+      });
+      
+      const tasksForOwner = phase.items.filter(item => {
+        if (owner === 'Unassigned') {
+          return item.owners.length === 0;
+        }
+        return item.owners.includes(owner);
+      });
+      
+      tasksForOwner.forEach((item) => {
+        const taskEl = document.createElement('div');
+        taskEl.className = 'task';
+        taskEl.draggable = true;
+        taskEl.taskData = item;
+        taskEl.phase = phaseKey;
+        taskEl.owner = owner;
+        
+        const textDiv = document.createElement('div');
+        textDiv.className = 'task-text';
+        textDiv.textContent = item.name;
+        taskEl.appendChild(textDiv);
+        
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'task-actions';
+        
+        const unassignBtn = document.createElement('button');
+        unassignBtn.textContent = '🚫';
+        unassignBtn.setAttribute('data-tooltip', 'Unassign (remove all owners)');
+        unassignBtn.onclick = function(e) {
+          e.stopPropagation();
+          item.owners = [];
+          saveData();
+          render();
+        };
+        
+        const duplicateBtn = document.createElement('button');
+        duplicateBtn.textContent = '📋';
+        duplicateBtn.setAttribute('data-tooltip', 'Duplicate task');
+        duplicateBtn.onclick = function(e) {
+          e.stopPropagation();
+          duplicateTask(item, phaseKey);
+        };
+        
+        const ownerBtn = document.createElement('button');
+        ownerBtn.textContent = '👤';
+        ownerBtn.setAttribute('data-tooltip', 'Assign owners');
+        ownerBtn.onclick = function(e) {
+          e.stopPropagation();
+          openOwnerModal(item);
+        };
+        
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'task-remove';
+        removeBtn.textContent = '×';
+        removeBtn.setAttribute('data-tooltip', 'Delete task');
+        removeBtn.onclick = function(e) {
+          e.stopPropagation();
+          if(confirm('Remove this task?')) {
+            const idx = data[phaseKey].items.indexOf(item);
+            if (idx > -1) {
+              data[phaseKey].items.splice(idx, 1);
+              saveData();
+              render();
+            }
+          }
+        };
+        
+        actionsDiv.appendChild(unassignBtn);
+        actionsDiv.appendChild(duplicateBtn);
+        actionsDiv.appendChild(ownerBtn);
+        actionsDiv.appendChild(removeBtn);
+        taskEl.appendChild(actionsDiv);
+        
+        if (item.owners.length > 0) {
+          const ownersDiv = document.createElement('div');
+          ownersDiv.className = 'task-owners';
+          item.owners.forEach(o => {
+            const badge = document.createElement('span');
+            badge.className = 'owner-badge';
+            badge.textContent = o;
+            ownersDiv.appendChild(badge);
+          });
+          taskEl.appendChild(ownersDiv);
+        }
+        
+        taskEl.addEventListener('dragstart', function(e) {
+          draggedTask = { taskData: item, phase: phaseKey, owner: owner };
+          taskEl.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        
+        taskEl.addEventListener('dragend', function(e) {
+          taskEl.classList.remove('dragging');
+          document.querySelectorAll('.person-column').forEach(p => p.classList.remove('drag-over'));
+          draggedTask = null;
+        });
+        
+        tasksContainer.appendChild(taskEl);
+      });
+      
+      personCol.appendChild(tasksContainer);
+      contentDiv.appendChild(personCol);
+    });
+    
+    phaseDiv.appendChild(contentDiv);
+    canvas.appendChild(phaseDiv);
+  });
+}
+
+function deletePersonFromPhase(phaseKey, personName) {
+  // Remove from all tasks for this person
+  data[phaseKey].items.forEach(item => {
+    const idx = item.owners.indexOf(personName);
+    if (idx > -1) {
+      item.owners.splice(idx, 1);
+    }
+  });
+  
+  // Remove from empty members
+  if (data[phaseKey].emptyMembers) {
+    const idx = data[phaseKey].emptyMembers.indexOf(personName);
+    if (idx > -1) {
+      data[phaseKey].emptyMembers.splice(idx, 1);
+    }
+  }
+  
+  saveData();
+  render();
+}
+
+function editPersonName(nameDiv, phaseKey, oldName) {
+  const input = document.createElement('input');
+  input.className = 'person-name-edit';
+  input.type = 'text';
+  input.value = oldName;
+  
+  nameDiv.replaceWith(input);
+  input.focus();
+  input.select();
+  
+  function saveName() {
+    const newName = input.value.trim();
+    
+    if (newName.toLowerCase() === 'unassigned') {
+      alert('❌ Cannot rename to "Unassigned" — it\'s reserved. Use the 🚫 Unassign button on tasks instead.');
+      render();
+      return;
+    }
+    
+    if (newName) {
+      // Replace oldName with newName in all tasks
+      data[phaseKey].items.forEach(item => {
+        const idx = item.owners.indexOf(oldName);
+        if (idx > -1) {
+          item.owners[idx] = newName;
+        }
+      });
+      
+      // Update empty members list
+      if (data[phaseKey].emptyMembers) {
+        const emptyIdx = data[phaseKey].emptyMembers.indexOf(oldName);
+        if (emptyIdx > -1) {
+          data[phaseKey].emptyMembers[emptyIdx] = newName;
+        }
+      }
+      
+      // Remove duplicate empty members (in case newName already existed)
+      if (data[phaseKey].emptyMembers) {
+        data[phaseKey].emptyMembers = [...new Set(data[phaseKey].emptyMembers)];
+      }
+      
+      saveData();
+    }
+    render();
+  }
+  
+  input.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      saveName();
+    }
+  });
+  
+  input.addEventListener('blur', saveName);
+}
+
+function duplicateTask(task, phaseKey) {
+  const newTask = {
+    name: task.name,
+    owners: [...task.owners]
+  };
+  data[phaseKey].items.push(newTask);
+  saveData();
+  render();
+}
+
+function openOwnerModal(task) {
+  currentEditTask = task;
+  
+  const modal = document.getElementById('ownerModal');
+  document.getElementById('modalTaskName').textContent = task.name;
+  
+  const ownersDiv = document.getElementById('modalOwners');
+  ownersDiv.innerHTML = '';
+  
+  teamMembers.forEach(member => {
+    const label = document.createElement('label');
+    label.className = 'owner-checkbox';
+    
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = member;
+    input.checked = task.owners.includes(member);
+    
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(member));
+    ownersDiv.appendChild(label);
+  });
+  
+  modal.classList.add('show');
+}
+
+function closeOwnerModal() {
+  document.getElementById('ownerModal').classList.remove('show');
+  currentEditTask = null;
+}
+
+function saveOwners() {
+  if (!currentEditTask) return;
+  
+  const checkboxes = document.querySelectorAll('#modalOwners input[type="checkbox"]');
+  const newOwners = [];
+  
+  checkboxes.forEach(checkbox => {
+    if (checkbox.checked) {
+      newOwners.push(checkbox.value);
+    }
+  });
+  
+  currentEditTask.owners = newOwners;
+  saveData();
+  render();
+  closeOwnerModal();
+}
+
+function addTask() {
+  const name = document.getElementById('newTaskName').value.trim();
+  const dept = document.getElementById('deptSelect').value;
+  
+  if (!name) {
+    alert('Please enter a task name');
+    return;
+  }
+  
+  data[dept].items.push({ name: name, owners: [] });
+  document.getElementById('newTaskName').value = '';
+  document.getElementById('newTaskName').focus();
+  saveData();
+  render();
+}
+
+function resetData() {
+  if (confirm('Reset to original data with default assignments?')) {
+    data = JSON.parse(JSON.stringify(initialData));
+    localStorage.removeItem('flowchartTeamData');
+    render();
+  }
+}
+
+function exportData() {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'flowchart_team_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  alert('Flowchart exported!');
+}
+
+function importData() {
+  document.getElementById('importFile').click();
+}
+
+function handleFileImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      data = imported;
+      localStorage.setItem('flowchartTeamData', JSON.stringify(data));
+      render();
+      alert('✅ Data imported successfully!');
+    } catch (err) {
+      alert('❌ Error importing file. Make sure it\'s a valid JSON export.');
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+  
+  // Reset file input so same file can be imported again
+  event.target.value = '';
+}
+
+document.getElementById('newTaskName').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    addTask();
+  }
+});
+
+document.getElementById('ownerModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeOwnerModal();
+  }
+});
+
+loadData();
+render();
+</script>
+
+</body>
+</html>
